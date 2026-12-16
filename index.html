@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b57">
+<title>Mi reto de transformación · 30 días</title>
+<style>
+:root{--green:#176b57;--mint:#e8f4ef;--ink:#20312c;--muted:#687a73;--bg:#f4f7f5;--white:#fff;--line:#e2eae5;--orange:#f0a44b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#145b4b,#25836a);color:white;padding:26px max(18px,calc((100% - 1100px)/2))}
+header h1{margin:0 0 6px;font-size:clamp(24px,4vw,34px)}header p{margin:0;opacity:.9}
+main{max-width:1100px;margin:22px auto;padding:0 16px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button,.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:650;cursor:pointer;background:#e5eee9;color:var(--green)}.tabs button.active,.btn.primary{background:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 3px 14px #183c2b08}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
+h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:0 0 9px}.muted{color:var(--muted);font-size:13px}.big{font-size:30px;font-weight:800;color:var(--green)}
+.progress{height:12px;background:#e8efeb;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:#2a9676;width:0%;transition:.2s}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{background:white;border:1px solid var(--line);border-radius:12px;padding:9px 4px;min-height:66px;text-align:center;cursor:pointer;color:var(--ink)}.day small{display:block;color:var(--muted);font-size:11px}.day strong{display:block;font-size:17px;margin:3px}.day.selected{border:2px solid var(--green);background:var(--mint)}.day.done:after{content:"✓";color:#17815f;font-weight:800}
+.meal{padding:10px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.meal label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.meal input{accent-color:var(--green);margin-top:4px}.meal b{display:block;font-size:13px;color:var(--green);margin-bottom:3px}
+.exercise-list{padding-left:20px;line-height:1.6}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field input,.field textarea{border:1px solid #cedbd3;border-radius:10px;padding:11px;font:inherit;width:100%}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn.secondary{background:#edf2ef;color:#42564d}.notice{background:#fff6e8;border:1px solid #f6dfba;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:720px){.span-8,.span-6,.span-4{grid-column:span 12}.calendar{gap:4px}.day{min-height:58px;padding:6px 2px}.day small{font-size:10px}}
+</style>
+</head>
+<body>
+<header><h1>🌱 Mi reto de transformación</h1><p>30 días de hábitos saludables · Un día a la vez</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="inicio">Resumen</button><button data-tab="calendario">Calendario</button><button data-tab="seguimiento">Mi progreso</button><button data-tab="ajustes">Mis datos</button>
+</div>
+<section id="inicio" class="panel active">
+<div class="grid">
+<div class="card span-4"><div class="muted">Día seleccionado</div><div class="big" id="homeDay">Día 1</div><div class="muted" id="homeDate">Comienza hoy</div></div>
+<div class="card span-4"><div class="muted">Cumplimiento del plan</div><div class="big" id="percent">0%</div><div class="progress"><i id="bar"></i></div></div>
+<div class="card span-4"><div class="muted">Último peso registrado</div><div class="big" id="lastWeight">—</div><div class="muted">kg</div></div>
+<div class="card span-8">
+<h2>Tu día de hoy</h2><div id="todayMeals"></div>
+<h3 style="margin-top:14px">🏃 Actividad física</h3><div id="todayExercise"></div>
+<div class="actions"><button class="btn primary" onclick="showTab('calendario')">Ver calendario completo</button></div>
+</div>
+<div class="card span-4"><h2>🎯 Tu enfoque</h2><p>Busca constancia, no perfección. Si un día no sale como esperabas, retoma al día siguiente.</p><div class="notice">Empieza con caminatas a ritmo cómodo. Aumenta duración e intensidad gradualmente y detente si sientes dolor, mareo o falta de aire inusual.</div></div>
+</div></section>
+<section id="calendario" class="panel">
+<div class="card"><h2>Calendario de 30 días</h2><p class="muted">Selecciona un día para revisar y marcar tus comidas y actividad.</p><div class="calendar" id="calendar"></div></div>
+<div class="grid" style="margin-top:14px">
+<div class="card span-6"><h2 id="dayTitle">Día 1</h2><div id="dayMeals"></div></div>
+<div class="card span-6"><h2>🏃 Ejercicio del día</h2><div id="dayExercise"></div><div class="field"><label for="notes">Notas del día</label><textarea id="notes" rows="3" placeholder="¿Cómo te sentiste?"></textarea></div><button class="btn primary" onclick="saveNote()">Guardar nota</button></div>
+</div></section>
+<section id="seguimiento" class="panel">
+<div class="grid">
+<div class="card span-6"><h2>Registrar mi peso</h2><div class="field"><label>Fecha</label><input type="date" id="weightDate"></div><div class="field"><label>Peso (kg)</label><input type="number" id="weightValue" step=".1" min="1" placeholder="Ej. 110.0"></div><button class="btn primary" onclick="addWeight()">Guardar registro</button></div>
+<div class="card span-6"><h2>Mi evolución</h2><div class="big" id="weightChange">—</div><p class="muted">Cambio desde tu primer registro (kg).</p><div class="field"><label>Meta de peso (kg)</label><input id="goalWeight" type="number" step=".1" value="90"></div><button class="btn secondary" onclick="saveGoal()">Actualizar meta</button></div>
+<div class="card span-12"><h2>Historial de peso</h2><div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Peso</th><th></th></tr></thead><tbody id="weightRows"></tbody></table></div></div>
+</div></section>
+<section id="ajustes" class="panel">
+<div class="grid"><div class="card span-6"><h2>Mis datos</h2><div class="field"><label>Nombre (opcional)</label><input id="userName" placeholder="¿Cómo quieres que te llamemos?"></div><div class="field"><label>Peso inicial (kg)</label><input id="startWeight" type="number" step=".1" placeholder="Ej. 110"></div><div class="field"><label>Meta de peso (kg)</label><input id="goalWeight2" type="number" step=".1" value="90"></div><button class="btn primary" onclick="saveProfile()">Guardar datos</button></div>
+<div class="card span-6"><h2>Respaldo de información</h2><p>Los datos se guardan en el navegador de este dispositivo. Para llevarlos a otro equipo, exporta un respaldo e impórtalo allí.</p><div class="actions"><button class="btn primary" onclick="exportData()">Exportar respaldo</button><label class="btn secondary" for="importFile">Importar respaldo</label><input id="importFile" type="file" accept=".json" hidden onchange="importData(event)"></div><p class="muted">Al publicar la página en internet, el enlace podrá abrirse desde cualquier dispositivo. Los registros no se sincronizan automáticamente entre equipos: usa el respaldo para trasladarlos.</p></div>
+<div class="card span-12"><h2>Una recomendación importante</h2><p>Este calendario es una guía general, no una dieta médica ni una prescripción individual. Ajusta porciones según hambre, actividad y evolución; si tienes alguna condición de salud, consulta con un profesional antes de hacer cambios importantes.</p></div></div>
+</section>
+<footer>Tu progreso se construye con pequeños pasos sostenibles.</footer>
+</main>
+<script>
+const week=[
+{meals:[["Desayuno","2 huevos revueltos, 1 pan integral y una fruta."],["Media mañana","Yogur natural sin azúcar."],["Almuerzo","Pollo a la plancha, ½–¾ taza de arroz y ensalada abundante."],["Media tarde","Una fruta y un puñado pequeño de frutos secos."],["Cena","Atún o pollo con verduras y una papa pequeña."]],ex:"Caminata en trotadora 20–25 min a ritmo cómodo."},
+{meals:[["Desayuno","Avena con leche y plátano pequeño."],["Media mañana","Una fruta."],["Almuerzo","Pescado al horno, camote mediano y ensalada."],["Media tarde","Yogur natural."],["Cena","Tortilla de 2 huevos con verduras y una tostada integral."]],ex:"Fuerza: 2 series de 10 sentadillas a una silla, remo con mancuernas y press de hombros. Sin dolor."},
+{meals:[["Desayuno","Pan integral con palta y 2 huevos."],["Media mañana","Una fruta."],["Almuerzo","Carne magra, ½ taza de arroz o quinua y verduras."],["Media tarde","Yogur o queso fresco."],["Cena","Ensalada grande con pollo y menestras."]],ex:"Caminata 25–30 min. Mantén un ritmo que te permita conversar."},
+{meals:[["Desayuno","Yogur natural con avena y fruta."],["Media mañana","Un huevo sancochado."],["Almuerzo","Lentejas, ensalada y una porción moderada de arroz."],["Media tarde","Una fruta."],["Cena","Pescado con verduras salteadas y papa pequeña."]],ex:"Fuerza suave: 2 series de 10 repeticiones de ejercicios con mancuernas y sentarse/levantarse de una silla."},
+{meals:[["Desayuno","2 huevos, pan integral y una fruta."],["Media mañana","Yogur natural."],["Almuerzo","Pollo guisado, arroz moderado y ensalada."],["Media tarde","Fruta o frutos secos (porción pequeña)."],["Cena","Sopa de verduras con pollo o huevo."]],ex:"Caminata 25–30 min; termina con estiramientos suaves."},
+{meals:[["Desayuno","Avena con leche y fruta."],["Media mañana","Una fruta."],["Almuerzo","Pescado, menestras o quinua y ensalada."],["Media tarde","Yogur natural."],["Cena","Tortilla de verduras con camote pequeño."]],ex:"Paseo o caminata tranquila 30 min."},
+{meals:[["Desayuno","Pan integral con queso fresco y fruta."],["Media mañana","Yogur natural."],["Almuerzo","Pollo al horno, papa sancochada y ensalada."],["Media tarde","Una fruta."],["Cena","Ensalada con atún o huevo y tostada integral."]],ex:"Descanso o movilidad suave 10–15 min."}
+];
+let state=JSON.parse(localStorage.getItem("reto30")||'{"done":{},"notes":{},"weights":[],"goal":90,"profile":{}}');
+let selected=1;
+function save(){localStorage.setItem("reto30",JSON.stringify(state));render()}
+function showTab(id){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="calendario")renderDay()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function plan(d){return week[(d-1)%7]}
+function checked(d,k){return !!(state.done[d]&&state.done[d][k])}
+function toggle(d,k){state.done[d]=state.done[d]||{};state.done[d][k]=!state.done[d][k];save()}
+function mealHTML(d){return plan(d).meals.map((m,i)=>`<div class="meal"><label><input type="checkbox" ${checked(d,"m"+i)?"checked":""} onchange="toggle(${d},'m${i}')"><span><b>${m[0]}</b>${m[1]}</span></label></div>`).join("")}
+function exerciseHTML(d){return `<div class="meal"><label><input type="checkbox" ${checked(d,"ex")?"checked":""} onchange="toggle(${d},'ex')"><span>${plan(d).ex}</span></label></div>`}
+function renderCalendar(){let names=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];let s=names.map(n=>`<div class="muted" style="text-align:center;font-size:11px">${n}</div>`).join("");for(let d=1;d<=30;d++){let count=Object.values(state.done[d]||{}).filter(Boolean).length;s+=`<button class="day ${d===selected?"selected":""} ${count>=6?"done":""}" onclick="selectDay(${d})"><small>DÍA</small><strong>${d}</strong><small>${count}/6 ✓</small></button>`}document.getElementById("calendar").innerHTML=s}
+function selectDay(d){selected=d;renderDay()}
+function renderDay(){renderCalendar();document.getElementById("dayTitle").textContent="Día "+selected;document.getElementById("dayMeals").innerHTML=mealHTML(selected);document.getElementById("dayExercise").innerHTML=exerciseHTML(selected);document.getElementById("notes").value=state.notes[selected]||"";document.getElementById("homeDay").textContent="Día "+selected;document.getElementById("homeDate").textContent="Plan de alimentación y actividad"}
+function saveNote(){state.notes[selected]=document.getElementById("notes").value;save();alert("Nota guardada.")}
+function render(){renderDay();document.getElementById("todayMeals").innerHTML=mealHTML(selected);document.getElementById("todayExercise").innerHTML=exerciseHTML(selected);let total=30*6,done=0;for(let d=1;d<=30;d++)done+=Object.values(state.done[d]||{}).filter(Boolean).length;let p=Math.round(done/total*100);document.getElementById("percent").textContent=p+"%";document.getElementById("bar").style.width=p+"%";let ws=state.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));document.getElementById("lastWeight").textContent=ws.length?ws[ws.length-1].value+" kg":"—";document.getElementById("weightChange").textContent=ws.length>1?((ws[ws.length-1].value-ws[0].value)>0?"+":"")+(ws[ws.length-1].value-ws[0].value).toFixed(1)+" kg":"—";document.getElementById("goalWeight").value=state.goal;document.getElementById("goalWeight2").value=state.goal;document.getElementById("userName").value=state.profile.name||"";document.getElementById("startWeight").value=state.profile.start||"";document.getElementById("weightRows").innerHTML=ws.slice().reverse().map((w,i)=>`<tr><td>${w.date}</td><td>${w.value.toFixed(1)} kg</td><td><button class="btn secondary" onclick="removeWeight('${w.id}')">Eliminar</button></td></tr>`).join("")||'<tr><td colspan="3">Aún no hay registros.</td></tr>'}
+function addWeight(){let date=document.getElementById("weightDate").value,value=parseFloat(document.getElementById("weightValue").value);if(!date||!value||value<1){alert("Ingresa una fecha y un peso válido.");return}state.weights.push({id:Date.now().toString(),date,value});document.getElementById("weightValue").value="";save()}
+function removeWeight(id){state.weights=state.weights.filter(w=>w.id!==id);save()}
+function saveGoal(){state.goal=parseFloat(document.getElementById("goalWeight").value)||90;save()}
+function saveProfile(){state.profile={name:document.getElementById("userName").value,start:parseFloat(document.getElementById("startWeight").value)||null};state.goal=parseFloat(document.getElementById("goalWeight2").value)||90;save();alert("Datos guardados.")}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="respaldo-mi-reto-30-dias.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();alert("Respaldo importado correctamente.")}catch{alert("El archivo no es válido.")}};r.readAsText(f)}
+document.getElementById("weightDate").value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body></html>
